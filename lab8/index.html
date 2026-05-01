@@ -1,0 +1,285 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>Random Activity Explorer - Minimal</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI",
+        sans-serif;
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      background: #f3f4f6;
+      color: #111827;
+    }
+
+    .container {
+      background: #ffffff;
+      width: 100%;
+      max-width: 520px;
+      border-radius: 14px;
+      padding: 22px 20px 24px;
+      box-shadow: 0 8px 24px rgba(15, 23, 42, 0.08);
+    }
+
+    h1 {
+      font-size: 1.6rem;
+      text-align: center;
+      margin-bottom: 6px;
+      color: #111827;
+    }
+
+    .subtitle {
+      text-align: center;
+      font-size: 0.9rem;
+      color: #6b7280;
+      margin-bottom: 18px;
+    }
+
+    .controls {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      align-items: flex-end;
+      justify-content: center;
+      margin-bottom: 16px;
+    }
+
+    .controls-group {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      min-width: 170px;
+    }
+
+    label {
+      font-size: 0.8rem;
+      color: #374151;
+    }
+
+    select {
+      padding: 7px 10px;
+      border-radius: 8px;
+      border: 1px solid #d1d5db;
+      background: #f9fafb;
+      font-size: 0.9rem;
+      outline: none;
+    }
+
+    select:focus {
+      border-color: #2563eb;
+      box-shadow: 0 0 0 2px rgba(37, 99, 235, 0.2);
+    }
+
+    button {
+      padding: 9px 14px;
+      border-radius: 999px;
+      border: none;
+      background: #2563eb;
+      color: #ffffff;
+      font-size: 0.9rem;
+      font-weight: 600;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: background 0.12s ease, box-shadow 0.12s ease,
+        transform 0.1s ease;
+    }
+
+    button:hover {
+      background: #1d4ed8;
+      box-shadow: 0 4px 10px rgba(37, 99, 235, 0.3);
+      transform: translateY(-1px);
+    }
+
+    button:active {
+      transform: translateY(0);
+      box-shadow: none;
+    }
+
+    button:disabled {
+      background: #9ca3af;
+      cursor: not-allowed;
+      box-shadow: none;
+      transform: none;
+    }
+
+    .card {
+      border-radius: 10px;
+      border: 1px solid #e5e7eb;
+      padding: 14px 12px;
+      background: #ffffff;
+      margin-bottom: 8px;
+    }
+
+    .activity-text {
+      font-size: 1rem;
+      margin-bottom: 8px;
+      color: #111827;
+    }
+
+    .meta {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      font-size: 0.85rem;
+      color: #4b5563;
+    }
+
+    .badge {
+      padding: 4px 9px;
+      border-radius: 999px;
+      background: #eff6ff;
+      color: #1d4ed8;
+      font-size: 0.8rem;
+      text-transform: capitalize;
+    }
+
+    .badge-gray {
+      background: #f3f4f6;
+      color: #374151;
+    }
+
+    .status {
+      min-height: 18px;
+      font-size: 0.85rem;
+      margin-top: 4px;
+      color: #6b7280;
+    }
+
+    .status.loading {
+      color: #2563eb;
+    }
+
+    .status.error {
+      color: #b91c1c;
+    }
+
+    @media (max-width: 480px) {
+      .container {
+        padding: 18px 16px 20px;
+      }
+
+      h1 {
+        font-size: 1.4rem;
+      }
+
+      button {
+        width: 100%;
+        text-align: center;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="container" aria-live="polite">
+    <h1>Random Activity Explorer</h1>
+    <p class="subtitle">Simple ideas to do when you’re bored.</p>
+
+    <div class="controls">
+      <div class="controls-group">
+        <label for="typeSelect">Filter by type</label>
+        <select id="typeSelect" aria-label="Activity type">
+          <option value="">Any type</option>
+          <option value="education">Education</option>
+          <option value="recreational">Recreational</option>
+          <option value="social">Social</option>
+          <option value="diy">DIY</option>
+          <option value="charity">Charity</option>
+          <option value="cooking">Cooking</option>
+          <option value="relaxation">Relaxation</option>
+          <option value="music">Music</option>
+          <option value="busywork">Busywork</option>
+        </select>
+      </div>
+
+      <button id="getActivityBtn">Get Another Activity</button>
+    </div>
+
+    <div class="card" id="activityCard">
+      <p class="activity-text" id="activityText">
+        Loading activity...
+      </p>
+      <div class="meta">
+        <span class="badge" id="typeBadge">Type: —</span>
+        <span class="badge badge-gray" id="participantsBadge">Participants: —</span>
+      </div>
+    </div>
+
+    <div class="status" id="statusMessage"></div>
+  </div>
+
+  <script>
+    const activityText = document.getElementById("activityText");
+    const typeBadge = document.getElementById("typeBadge");
+    const participantsBadge = document.getElementById("participantsBadge");
+    const statusMessage = document.getElementById("statusMessage");
+    const getActivityBtn = document.getElementById("getActivityBtn");
+    const typeSelect = document.getElementById("typeSelect");
+
+    async function fetchActivity() {
+      const selectedType = typeSelect.value.trim();
+      let url = "https://bored-api.appbrewery.com/random";
+
+      if (selectedType) {
+        url += ?type=${encodeURIComponent(selectedType)};
+      }
+
+      // Loading state
+      statusMessage.textContent = "Loading...";
+      statusMessage.className = "status loading";
+      getActivityBtn.disabled = true;
+
+      try {
+        const response = await fetch(url);
+
+        if (!response.ok) {
+          throw new Error("Network response was not ok");
+        }
+
+        const data = await response.json();
+
+        // If API returns an error string
+        if (data.error) {
+          throw new Error(data.error);
+        }
+
+        // Update UI
+        activityText.textContent = data.activity;
+        typeBadge.textContent = Type: ${data.type || "Unknown"};
+        participantsBadge.textContent = Participants: ${data.participants || "—"};
+
+        statusMessage.textContent = "Here’s something you can try!";
+        statusMessage.className = "status";
+      } catch (error) {
+        console.error("Error fetching activity:", error);
+        activityText.textContent = "No activity loaded.";
+        typeBadge.textContent = "Type: —";
+        participantsBadge.textContent = "Participants: —";
+
+        statusMessage.textContent =
+          "Oops, something went wrong — please try again.";
+        statusMessage.className = "status error";
+      } finally {
+        getActivityBtn.disabled = false;
+      }
+    }
+
+    // Button click
+    getActivityBtn.addEventListener("click", fetchActivity);
+
+    // Fetch once on page load
+    window.addEventListener("load", fetchActivity);
+  </script>
+</body>
+</html>
